@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Past events · Gateside{% endblock %}
+{% block content %}
+<div class="page-heading"><h1>Past events</h1><p class="muted">Attendance, ticket sales, and refunds for completed events.</p></div>
+{% if detail %}
+<section class="panel detail" id="event-stats">
+    <p class="date">{{ detail.stadium }} · {{ detail.starts_at|event_date }}</p>
+    <h2>{{ detail.title }}</h2>
+    <dl class="metrics">
+        <div><dt>Checked in</dt><dd>{{ detail.attendance }}</dd></div>
+        <div><dt>Tickets sold</dt><dd>{{ detail.tickets_sold }} / {{ detail.seats_offered }}</dd></div>
+        <div><dt>Purchases</dt><dd>{{ detail.tickets_purchased }}</dd></div>
+        <div><dt>Cancellations</dt><dd>{{ detail.cancellations }}</dd></div>
+        <div><dt>Gross sales</dt><dd>{{ detail.gross_sales|money }}</dd></div>
+        <div><dt>Refunds</dt><dd>{{ detail.total_refunds|money }}</dd></div>
+        <div><dt>Net sales</dt><dd>{{ detail.net_sales|money }}</dd></div>
+    </dl>
+</section>
+{% endif %}
+<div class="reports">
+    <section class="panel"><h2>Average attendance</h2><p class="muted">Check-ins per completed event</p>
+        <dl>{% for row in stadiums %}<div><dt>{{ row.stadium }} <small>({{ row.completed_events }})</small></dt><dd>{{ row.average_attendance }}</dd></div>
+        {% else %}<div><dt>No completed events</dt></div>{% endfor %}</dl></section>
+    <section class="panel"><h2>Most popular events</h2><p class="muted">Ranked by check-ins</p>
+        <dl>{% for row in popular %}<div><dt>{{ row.title }}</dt><dd>{{ row.attendance }}</dd></div>
+        {% else %}<div><dt>No completed events</dt></div>{% endfor %}</dl></section>
+    <section class="panel"><h2>Popular price ranges</h2><p class="muted">Tickets sold after cancellations</p>
+        <dl>{% for row in prices %}<div><dt>{{ row.price_range }}</dt><dd>{{ row.tickets_sold }}</dd></div>{% endfor %}</dl></section>
+</div>
+<h2>Completed events</h2>
+<div class="panel table-wrap">
+<table>
+    <thead><tr><th scope="col">Event</th><th scope="col">Stadium</th><th scope="col">Date</th><th scope="col">Tickets sold</th><th scope="col">Checked in</th><th scope="col">Net sales</th></tr></thead>
+    <tbody>{% for event in events %}
+        <tr><th scope="row"><a href="{{ url_for('history', selected=event.event_id) }}#event-stats">{{ event.title }}</a></th>
+        <td>{{ event.stadium }}</td><td>{{ event.starts_at.strftime('%b %d, %Y') }}</td><td>{{ event.tickets_sold }}</td><td>{{ event.attendance }}</td><td>{{ event.net_sales|money }}</td></tr>
+    {% else %}<tr><td colspan="6">There are no completed events yet.</td></tr>{% endfor %}</tbody>
+</table>
+</div>
+{% endblock %}

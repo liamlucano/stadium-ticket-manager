@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}My tickets · Gateside{% endblock %}
+{% block content %}
+<div class="page-heading"><h1>My tickets</h1><p class="muted">Demo bookings made in this browser.</p></div>
+<div class="ticket-list">
+{% for ticket in tickets %}
+    <article class="panel ticket">
+        <div><p class="date">{{ ticket.starts_at|event_date }}</p><h2>{{ ticket.title }}</h2>
+        <p>Section {{ ticket.section }} · Row {{ ticket.row_label }} · Seat {{ ticket.seat_number }}</p>
+        <small class="muted">Ticket #{{ ticket.ticket_id }} · Booked {{ ticket.purchased_at|event_date }}</small></div>
+        <div class="ticket-action">
+            <strong>{{ ticket.price_paid|money }}</strong>
+            {% if ticket.can_cancel %}
+            <form method="post" action="{{ url_for('cancel', ticket_id=ticket.ticket_id) }}">
+                <input type="hidden" name="csrf" value="{{ csrf }}"><button class="secondary">Cancel ticket</button>
+            </form>
+            {% elif ticket.status == 'cancelled' %}<span>Cancelled · {{ ticket.refund_amount|money }} refunded</span>
+            {% else %}<span>Booking closed</span>{% endif %}
+        </div>
+    </article>
+{% else %}<p>No tickets yet. <a href="{{ url_for('index') }}">Explore upcoming events</a>.</p>{% endfor %}
+</div>
+{% endblock %}

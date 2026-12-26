@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}{{ event.title }} · Gateside{% endblock %}
+{% block content %}
+<a class="back" href="{{ url_for('index') }}">← Discover events</a>
+<div class="page-heading">
+    <p class="date">{{ event.category }} · {{ event.starts_at|event_date }}</p>
+    <h1>{{ event.title }}</h1>
+    <p>{{ event.stadium }} · {{ event.city }}</p>
+    <p class="muted">{{ event.description }}</p>
+</div>
+{% if event.bookable and seats|selectattr('available')|list %}
+<form class="booking" method="post" action="{{ url_for('book', event_id=event.event_id) }}">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <div class="panel">
+        <h2>Choose a seat</h2>
+        <p class="muted">Select one seat per booking. Sold seats appear dimmed.</p>
+        {% for section in seats|groupby('section') %}
+        <fieldset><legend>{{ section.grouper }}</legend>
+            <div class="seat-grid">
+            {% for seat in section.list %}
+                <label class="seat">
+                    <input type="radio" name="seat_id" value="{{ seat.seat_id }}" required {% if not seat.available %}disabled{% endif %}>
+                    <span>{{ seat.row_label }}{{ seat.seat_number }}<small>{% if seat.available %}{{ seat.price|money }}{% else %}Sold{% endif %}</small></span>
+                </label>
+            {% endfor %}
+            </div>
+        </fieldset>
+        {% endfor %}
+    </div>
+    <div class="panel checkout">
+        <h2>Your details</h2>
+        <label>Full name<input name="name" autocomplete="name" maxlength="100" required></label>
+        <label>Email<input type="email" name="email" autocomplete="email" maxlength="254" required></label>
+        <p class="muted">Demo checkout. Your ticket appears under My tickets in this browser.</p>
+        <button>Book demo ticket</button>
+    </div>
+</form>
+{% else %}
+<p class="panel">{% if event.bookable %}No seats are available for this event.{% else %}Booking has closed for this event.{% endif %}</p>
+{% endif %}
+{% endblock %}

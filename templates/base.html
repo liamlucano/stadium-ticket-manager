@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Stadium Ticket Manager{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <header class="top"><div class="wrap nav">
+        <a class="brand" href="{{ url_for('index') }}"><span aria-hidden="true">↳</span> GATE<span class="accent">SIDE</span></a>
+        <nav aria-label="Main">
+            <a href="{{ url_for('index') }}" {% if request.endpoint in ('index', 'event') %}aria-current="page"{% endif %}>Discover</a>
+            <a href="{{ url_for('history') }}" {% if request.endpoint == 'history' %}aria-current="page"{% endif %}>Past events</a>
+            <a href="{{ url_for('my_tickets') }}" {% if request.endpoint == 'my_tickets' %}aria-current="page"{% endif %}>My tickets</a>
+        </nav>
+    </div></header>
+    <main class="wrap">
+        {% for message in get_flashed_messages() %}<p class="notice" role="status">{{ message }}</p>{% endfor %}
+        {% block content %}{% endblock %}
+    </main>
+    
+</body>
+</html>
