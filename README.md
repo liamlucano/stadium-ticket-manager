@@ -1,6 +1,6 @@
 # Stadium Ticket Manager
 
-Gateside is the frontend for a CS311 PostgreSQL project. Customers can search upcoming events, choose a seat, make a demo booking, and cancel before the event starts. The Past events page shows sales, refunds, and attendance for completed events.
+Gateside is the frontend for a CS311 PostgreSQL project. Customers can search upcoming events, choose a seat, make a demo booking, and cancel before the event starts. The Past events page shows sales, refunds, and attendance for completed events. **NOT A FINISHED PRODUCT.**
 
 ## 1. Create the database in pgAdmin 4
 
@@ -99,5 +99,12 @@ WHERE t.event_id = e.event_id
   AND CURRENT_TIMESTAMP < e.ends_at
 RETURNING t.ticket_id, t.checked_in_at;
 ```
+or
 
-The strongest first demo is to keep pgAdmin and the site open side by side and watch the same ticket row change when you book and cancel.
+```sql
+CALL check_in_ticket(145);
+
+SELECT ticket_id, status, checked_in_at
+FROM tickets
+WHERE ticket_id = 145;
+```
